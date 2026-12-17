@@ -1,0 +1,70 @@
+name: Squads Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      export:
+        description: "Export the Squads transaction instead of proposing it (no Squads membership needed)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  PROGRAM: smoke_test
+  PROGRAM_ID: FZ1APZyE7qBthLMyBnrm5Ees8YU5Gf8x9EQ1QuiyzsEp
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: solana-foundation/github-actions/extract-versions@8d8f1324ee835d4188cf8642415b7015e60b3fc8 # v0.2.18
+        id: versions
+
+      - uses: solana-foundation/github-actions/setup-all@8d8f1324ee835d4188cf8642415b7015e60b3fc8 # v0.2.18
+        with:
+          solana_version: ${{ steps.versions.outputs.solana_version }}
+          anchor_version: ${{ steps.versions.outputs.anchor_version }}
+
+      - uses: solana-foundation/github-actions/build-anchor@8d8f1324ee835d4188cf8642415b7015e60b3fc8 # v0.2.18
+        with:
+          program: ${{ env.PROGRAM }}
+
+      - uses: solana-foundation/github-actions/prepare-squads-release@8d8f1324ee835d4188cf8642415b7015e60b3fc8 # v0.2.18
+        id: prepare
+        with:
+          program: ${{ env.PROGRAM }}
+          program-id: ${{ env.PROGRAM_ID }}
+          rpc-url: ${{ secrets.DEVNET_SOLANA_DEPLOY_URL }}
+          keypair: ${{ secrets.DEVNET_DEPLOYER_KEYPAIR }}
+          squads-vault: ${{ secrets.DEVNET_MULTISIG_VAULT }}
+          metadata-path: ./target/idl/${{ env.PROGRAM }}.json
+          network: devnet
+
+      - uses: solana-foundation/squads-program-action@27ec48344d09096db3178318ea723d650fe51460 # v0.5.2
+        id: squads
+        with:
+          rpc: ${{ secrets.DEVNET_SOLANA_DEPLOY_URL }}
+          program: ${{ env.PROGRAM_ID }}
+          buffer: ${{ steps.prepare.outputs.buffer }}
+          metadata-buffer: ${{ steps.prepare.outputs.metadata-buffer }}
+          multisig: ${{ secrets.DEVNET_MULTISIG }}
+          keypair: ${{ !inputs.export && secrets.DEVNET_DEPLOYER_KEYPAIR || '' }}
+          export: ${{ inputs.export }}
+
+      - name: Summary
+        if: inputs.export
+        env:
+          TX: ${{ steps.squads.outputs.tx }}
+        run: |
+          {
+            echo "## Exported Squads transaction"
+            echo '```'
+            echo "$TX"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

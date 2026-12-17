@@ -1,0 +1,16 @@
+name: Audit Fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: audit-fix
+  cancel-in-progress: false
+
+jobs:
+  audit-fix:
+    uses: solana-foundation/github-workflows/.github/workflows/audit-fix.yml@39d54c4c89e22652c8730366f28a6e7c63bf7d44 # v0.7.1

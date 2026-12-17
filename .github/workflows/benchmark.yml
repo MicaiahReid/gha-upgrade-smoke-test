@@ -1,0 +1,21 @@
+name: Benchmark
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: solana-foundation/github-workflows/.github/workflows/cu-benchmark.yml@39d54c4c89e22652c8730366f28a6e7c63bf7d44 # v0.7.1
+    with:
+      report-path: bench/cu_report.md
+      command: bash scripts/cu-report.sh

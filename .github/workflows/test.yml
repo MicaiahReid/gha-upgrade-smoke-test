@@ -1,0 +1,16 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: solana-foundation/github-workflows/.github/workflows/test.yaml@39d54c4c89e22652c8730366f28a6e7c63bf7d44 # v0.7.1
+    with:
+      program: smoke_test

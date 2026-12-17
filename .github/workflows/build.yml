@@ -1,0 +1,51 @@
+name: Build and Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Write the program buffer and upgrade (needs a funded DEVNET_DEPLOYER_KEYPAIR)"
+        type: boolean
+        default: false
+      upload_idl:
+        description: "Upload the IDL via program-metadata"
+        type: boolean
+        default: false
+      verify:
+        description: "Write the verify PDA"
+        type: boolean
+        default: false
+      use-squads:
+        description: "Route the upgrade through DEVNET_MULTISIG"
+        type: boolean
+        default: false
+      squads-export:
+        description: "Export the Squads transaction instead of proposing it"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: solana-foundation/github-workflows/.github/workflows/reusable-build.yaml@39d54c4c89e22652c8730366f28a6e7c63bf7d44 # v0.7.1
+    with:
+      program: smoke_test
+      program-id: FZ1APZyE7qBthLMyBnrm5Ees8YU5Gf8x9EQ1QuiyzsEp
+      network: devnet
+      # Push and pull_request runs only build; on-chain steps are opt-in from workflow_dispatch.
+      deploy: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy }}
+      upload_idl: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_idl }}
+      verify: ${{ github.event_name == 'workflow_dispatch' && inputs.verify }}
+      use-squads: ${{ github.event_name == 'workflow_dispatch' && inputs.use-squads }}
+      squads-export: ${{ github.event_name == 'workflow_dispatch' && inputs.squads-export }}
+    secrets:
+      DEVNET_SOLANA_DEPLOY_URL: ${{ secrets.DEVNET_SOLANA_DEPLOY_URL }}
+      DEVNET_DEPLOYER_KEYPAIR: ${{ secrets.DEVNET_DEPLOYER_KEYPAIR }}
+      PROGRAM_ADDRESS_KEYPAIR: ${{ secrets.PROGRAM_ADDRESS_KEYPAIR }}
+      DEVNET_MULTISIG: ${{ secrets.DEVNET_MULTISIG }}
+      DEVNET_MULTISIG_VAULT: ${{ secrets.DEVNET_MULTISIG_VAULT }}

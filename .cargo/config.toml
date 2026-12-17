@@ -1,0 +1,4 @@
+# Anchor 0.31 builds with platform-tools v1.43 (rustc 1.79). Resolve new
+# dependencies to versions that still build there instead of edition-2024 releases.
+[resolver]
+incompatible-rust-versions = "fallback"

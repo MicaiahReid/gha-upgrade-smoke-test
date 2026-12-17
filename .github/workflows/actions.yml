@@ -1,0 +1,30 @@
+name: Actions
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: solana-foundation/github-actions/extract-versions@8d8f1324ee835d4188cf8642415b7015e60b3fc8 # v0.2.18
+        id: versions
+
+      - uses: solana-foundation/github-actions/setup-all@8d8f1324ee835d4188cf8642415b7015e60b3fc8 # v0.2.18
+        with:
+          solana_version: ${{ steps.versions.outputs.solana_version }}
+          anchor_version: ${{ steps.versions.outputs.anchor_version }}
+
+      - uses: solana-foundation/github-actions/build-anchor@8d8f1324ee835d4188cf8642415b7015e60b3fc8 # v0.2.18
+        with:
+          program: smoke_test
