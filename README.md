@@ -34,6 +34,8 @@ Each deployment path gets its own program, because a program's upgrade authority
 
 ### Squads setup
 
+The devnet multisig is `4epitc6j9x2tAPRtPgdMGNH8A6yUW5mgB724hbMYVt1w` (vault index 0: `J7t9RruZE7MLDaoVoGiewBbM3emXefxW5Evy5fixUhZW`). Its only member is the deployer key, with every permission and a threshold of 1, so CI can propose, approve and execute on its own.
+
 Squads can only upgrade a program that already exists. Once the multisig secrets are set, run **Squads Release** once with `mode: bootstrap`: it deploys `smoke_squads` with the deployer key and transfers its upgrade authority to `DEVNET_MULTISIG_VAULT`. After that, use `mode: release` or `build.yml` with `use-squads`.
 
 The benchmark numbers are synthetic: `scripts/cu-report.sh` writes `bench/cu_report.md` from `bench/cu_values.txt`. Change a value in a pull request to see a delta in the comment.
