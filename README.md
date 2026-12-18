@@ -81,4 +81,4 @@ uses: solana-foundation/github-actions/actions/setup-all@<new>
 
 ## Toolchain
 
-Anchor 0.31.1 with Solana 4.1.x. That toolchain's rustc 1.79 cannot build edition-2024 crates, so the programs declare `rust-version = "1.79"` and `.cargo/config.toml` makes Cargo pick dependency versions that still build with it.
+Anchor 0.31.1 with Solana 4.1.2. That toolchain's rustc 1.79 cannot build edition-2024 crates, so the programs declare `rust-version = "1.79"` and `.cargo/config.toml` makes Cargo pick dependency versions that still build with it.
