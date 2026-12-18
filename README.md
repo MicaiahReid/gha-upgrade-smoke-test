@@ -4,7 +4,7 @@ A minimal Anchor program whose CI calls the Solana Foundation GitHub Actions and
 
 ## Current pin
 
-Every workflow references `solana-foundation/github-actions` at commit `e46f80c5372c77684231738ebef84739077d99bc`.
+Every workflow references `solana-foundation/github-actions` at commit `9b4ced3265de43cc4f69db363f5dda15d8f6a1ea`.
 
 For reference, the pre-merge releases this repository started from:
 
