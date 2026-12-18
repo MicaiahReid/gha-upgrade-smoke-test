@@ -11,6 +11,6 @@ permissions:
 
 jobs:
   test:
-    uses: solana-foundation/github-workflows/.github/workflows/test.yaml@39d54c4c89e22652c8730366f28a6e7c63bf7d44 # v0.7.1
+    uses: solana-foundation/github-actions/.github/workflows/test.yaml@e46f80c5372c77684231738ebef84739077d99bc
     with:
       program: smoke_workflow
