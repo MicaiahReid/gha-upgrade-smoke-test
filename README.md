@@ -1,8 +1,12 @@
 # gha-upgrade-smoke-test
 
-A minimal Anchor program whose CI calls the Solana Foundation GitHub Actions at their last releases before the repositories merged. Use it to smoke test upgrading to [`solana-foundation/github-actions`](https://github.com/solana-foundation/github-actions) releases that include the workflows and the Squads action.
+A minimal Anchor program whose CI calls the Solana Foundation GitHub Actions and reusable workflows, all from the merged [`solana-foundation/github-actions`](https://github.com/solana-foundation/github-actions) repository. Use it to smoke test releases of that repository.
 
-## Starting pins
+## Current pin
+
+Every workflow references `solana-foundation/github-actions` at commit `e46f80c5372c77684231738ebef84739077d99bc`.
+
+For reference, the pre-merge releases this repository started from:
 
 | Source | Release | Commit |
 | --- | --- | --- |
@@ -77,4 +81,4 @@ uses: solana-foundation/github-actions/actions/setup-all@<new>
 
 ## Toolchain
 
-Anchor 0.31.1 with Solana 2.1.21. That toolchain's rustc 1.79 cannot build edition-2024 crates, so the programs declare `rust-version = "1.79"` and `.cargo/config.toml` makes Cargo pick dependency versions that still build with it.
+Anchor 0.31.1 with Solana 4.1.2. That toolchain's rustc 1.79 cannot build edition-2024 crates, so the programs declare `rust-version = "1.79"` and `.cargo/config.toml` makes Cargo pick dependency versions that still build with it.
