@@ -19,7 +19,7 @@ on:
         type: boolean
         default: false
       use-squads:
-        description: "Route the upgrade through DEVNET_MULTISIG"
+        description: "Target smoke_squads and route the upgrade through DEVNET_MULTISIG (run the Squads Release bootstrap first)"
         type: boolean
         default: false
       squads-export:
@@ -34,8 +34,10 @@ jobs:
   build:
     uses: solana-foundation/github-workflows/.github/workflows/reusable-build.yaml@39d54c4c89e22652c8730366f28a6e7c63bf7d44 # v0.7.1
     with:
-      program: smoke_test
-      program-id: FZ1APZyE7qBthLMyBnrm5Ees8YU5Gf8x9EQ1QuiyzsEp
+      # smoke_workflow's upgrade authority is the deployer key and smoke_squads's is the
+      # Squads vault, so the Squads path has to target smoke_squads.
+      program: ${{ inputs.use-squads && 'smoke_squads' || 'smoke_workflow' }}
+      program-id: ${{ inputs.use-squads && 'HUAHvQtT8H5sMUADCPywWMbYm1aERfQ2LJSrF6mdq1wD' || 'FZ1APZyE7qBthLMyBnrm5Ees8YU5Gf8x9EQ1QuiyzsEp' }}
       network: devnet
       # Push and pull_request runs only build; on-chain steps are opt-in from workflow_dispatch.
       deploy: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy }}
@@ -46,6 +48,6 @@ jobs:
     secrets:
       DEVNET_SOLANA_DEPLOY_URL: ${{ secrets.DEVNET_SOLANA_DEPLOY_URL }}
       DEVNET_DEPLOYER_KEYPAIR: ${{ secrets.DEVNET_DEPLOYER_KEYPAIR }}
-      PROGRAM_ADDRESS_KEYPAIR: ${{ secrets.PROGRAM_ADDRESS_KEYPAIR }}
+      PROGRAM_ADDRESS_KEYPAIR: ${{ inputs.use-squads && secrets.PROGRAM_ADDRESS_KEYPAIR_SQUADS || secrets.PROGRAM_ADDRESS_KEYPAIR_WORKFLOW }}
       DEVNET_MULTISIG: ${{ secrets.DEVNET_MULTISIG }}
       DEVNET_MULTISIG_VAULT: ${{ secrets.DEVNET_MULTISIG_VAULT }}

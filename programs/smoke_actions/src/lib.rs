@@ -1,9 +1,9 @@
 use anchor_lang::prelude::*;
 
-declare_id!("FZ1APZyE7qBthLMyBnrm5Ees8YU5Gf8x9EQ1QuiyzsEp");
+declare_id!("AE7K2AkAiedGxAnAmMDf6cj3Tp3m3GbjJnHToC8CyJFD");
 
 #[program]
-pub mod smoke_test {
+pub mod smoke_actions {
     use super::*;
 
     pub fn initialize(ctx: Context<Initialize>) -> Result<()> {

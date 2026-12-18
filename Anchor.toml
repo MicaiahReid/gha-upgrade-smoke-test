@@ -8,7 +8,9 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-smoke_test = "FZ1APZyE7qBthLMyBnrm5Ees8YU5Gf8x9EQ1QuiyzsEp"
+smoke_actions = "AE7K2AkAiedGxAnAmMDf6cj3Tp3m3GbjJnHToC8CyJFD"
+smoke_squads = "HUAHvQtT8H5sMUADCPywWMbYm1aERfQ2LJSrF6mdq1wD"
+smoke_workflow = "FZ1APZyE7qBthLMyBnrm5Ees8YU5Gf8x9EQ1QuiyzsEp"
 
 [registry]
 url = "https://api.apr.dev"

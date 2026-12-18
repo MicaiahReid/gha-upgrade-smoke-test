@@ -3,8 +3,13 @@ name: Squads Release
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "bootstrap: first deploy of smoke_squads with the deployer key, then hand its upgrade authority to DEVNET_MULTISIG_VAULT. release: upgrade through Squads."
+        type: choice
+        options: [release, bootstrap]
+        default: release
       export:
-        description: "Export the Squads transaction instead of proposing it (no Squads membership needed)"
+        description: "release: export the Squads transaction instead of proposing it (no Squads membership needed)"
         type: boolean
         default: true
 
@@ -12,8 +17,8 @@ permissions:
   contents: read
 
 env:
-  PROGRAM: smoke_test
-  PROGRAM_ID: FZ1APZyE7qBthLMyBnrm5Ees8YU5Gf8x9EQ1QuiyzsEp
+  PROGRAM: smoke_squads
+  PROGRAM_ID: HUAHvQtT8H5sMUADCPywWMbYm1aERfQ2LJSrF6mdq1wD
 
 jobs:
   release:
@@ -35,8 +40,38 @@ jobs:
         with:
           program: ${{ env.PROGRAM }}
 
+      # Squads can only upgrade an existing program, so the first deploy is signed by
+      # the deployer key and the upgrade authority is handed to the vault afterwards.
+      - uses: solana-foundation/github-actions/program-upgrade@8d8f1324ee835d4188cf8642415b7015e60b3fc8 # v0.2.18
+        if: inputs.mode == 'bootstrap'
+        with:
+          program-id: ${{ env.PROGRAM_ID }}
+          program: ${{ env.PROGRAM }}
+          rpc-url: ${{ secrets.DEVNET_SOLANA_DEPLOY_URL }}
+          keypair: ${{ secrets.DEVNET_DEPLOYER_KEYPAIR }}
+          program-keypair: ${{ secrets.PROGRAM_ADDRESS_KEYPAIR_SQUADS }}
+
+      - name: Transfer upgrade authority to the Squads vault
+        if: inputs.mode == 'bootstrap'
+        env:
+          RPC_URL: ${{ secrets.DEVNET_SOLANA_DEPLOY_URL }}
+          DEPLOYER_KEYPAIR: ${{ secrets.DEVNET_DEPLOYER_KEYPAIR }}
+          VAULT: ${{ secrets.DEVNET_MULTISIG_VAULT }}
+        run: |
+          set -euo pipefail
+          trap 'rm -f deployer.json' EXIT
+          echo "$DEPLOYER_KEYPAIR" > deployer.json
+          solana program set-upgrade-authority "$PROGRAM_ID" \
+            --new-upgrade-authority "$VAULT" \
+            --skip-new-upgrade-authority-signer-check \
+            --upgrade-authority deployer.json \
+            --keypair deployer.json \
+            -u "$RPC_URL"
+          solana program show "$PROGRAM_ID" -u "$RPC_URL"
+
       - uses: solana-foundation/github-actions/prepare-squads-release@8d8f1324ee835d4188cf8642415b7015e60b3fc8 # v0.2.18
         id: prepare
+        if: inputs.mode == 'release'
         with:
           program: ${{ env.PROGRAM }}
           program-id: ${{ env.PROGRAM_ID }}
@@ -48,6 +83,7 @@ jobs:
 
       - uses: solana-foundation/squads-program-action@27ec48344d09096db3178318ea723d650fe51460 # v0.5.2
         id: squads
+        if: inputs.mode == 'release'
         with:
           rpc: ${{ secrets.DEVNET_SOLANA_DEPLOY_URL }}
           program: ${{ env.PROGRAM_ID }}
@@ -58,7 +94,7 @@ jobs:
           export: ${{ inputs.export }}
 
       - name: Summary
-        if: inputs.export
+        if: inputs.mode == 'release' && inputs.export
         env:
           TX: ${{ steps.squads.outputs.tx }}
         run: |

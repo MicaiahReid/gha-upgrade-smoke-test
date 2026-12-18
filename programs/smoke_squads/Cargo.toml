@@ -1,5 +1,5 @@
 [package]
-name = "smoke_test"
+name = "smoke_squads"
 version = "0.1.0"
 description = "Created with Anchor"
 edition = "2021"
@@ -7,7 +7,7 @@ rust-version = "1.79"
 
 [lib]
 crate-type = ["cdylib", "lib"]
-name = "smoke_test"
+name = "smoke_squads"
 
 [features]
 default = []
