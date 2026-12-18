@@ -32,7 +32,7 @@ permissions:
 
 jobs:
   build:
-    uses: solana-foundation/github-actions/.github/workflows/reusable-build.yaml@e46f80c5372c77684231738ebef84739077d99bc
+    uses: solana-foundation/github-actions/.github/workflows/reusable-build.yaml@9b4ced3265de43cc4f69db363f5dda15d8f6a1ea
     with:
       # smoke_workflow's upgrade authority is the deployer key and smoke_squads's is the
       # Squads vault, so the Squads path has to target smoke_squads.

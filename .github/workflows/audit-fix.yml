@@ -13,4 +13,4 @@ concurrency:
 
 jobs:
   audit-fix:
-    uses: solana-foundation/github-actions/.github/workflows/audit-fix.yml@e46f80c5372c77684231738ebef84739077d99bc
+    uses: solana-foundation/github-actions/.github/workflows/audit-fix.yml@9b4ced3265de43cc4f69db363f5dda15d8f6a1ea

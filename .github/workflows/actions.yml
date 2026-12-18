@@ -26,15 +26,15 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: solana-foundation/github-actions/actions/extract-versions@e46f80c5372c77684231738ebef84739077d99bc
+      - uses: solana-foundation/github-actions/actions/extract-versions@9b4ced3265de43cc4f69db363f5dda15d8f6a1ea
         id: versions
 
-      - uses: solana-foundation/github-actions/actions/setup-all@e46f80c5372c77684231738ebef84739077d99bc
+      - uses: solana-foundation/github-actions/actions/setup-all@9b4ced3265de43cc4f69db363f5dda15d8f6a1ea
         with:
           solana_version: ${{ steps.versions.outputs.solana_version }}
           anchor_version: ${{ steps.versions.outputs.anchor_version }}
 
-      - uses: solana-foundation/github-actions/actions/build-anchor@e46f80c5372c77684231738ebef84739077d99bc
+      - uses: solana-foundation/github-actions/actions/build-anchor@9b4ced3265de43cc4f69db363f5dda15d8f6a1ea
         with:
           program: ${{ env.PROGRAM }}
 
@@ -49,7 +49,7 @@ jobs:
           echo "$DEPLOYER_KEYPAIR" > "$kp"
           echo "DEPLOYER_ADDRESS=$(solana-keygen pubkey "$kp")" >> "$GITHUB_ENV"
 
-      - uses: solana-foundation/github-actions/actions/write-program-buffer@e46f80c5372c77684231738ebef84739077d99bc
+      - uses: solana-foundation/github-actions/actions/write-program-buffer@9b4ced3265de43cc4f69db363f5dda15d8f6a1ea
         id: buffer
         if: inputs.deploy
         with:
@@ -59,7 +59,7 @@ jobs:
           keypair: ${{ secrets.DEVNET_DEPLOYER_KEYPAIR }}
           buffer-authority-address: ${{ env.DEPLOYER_ADDRESS }}
 
-      - uses: solana-foundation/github-actions/actions/program-upgrade@e46f80c5372c77684231738ebef84739077d99bc
+      - uses: solana-foundation/github-actions/actions/program-upgrade@9b4ced3265de43cc4f69db363f5dda15d8f6a1ea
         if: inputs.deploy
         with:
           program-id: ${{ env.PROGRAM_ID }}
@@ -69,7 +69,7 @@ jobs:
           keypair: ${{ secrets.DEVNET_DEPLOYER_KEYPAIR }}
           program-keypair: ${{ secrets.PROGRAM_ADDRESS_KEYPAIR_ACTIONS }}
 
-      - uses: solana-foundation/github-actions/actions/metadata-upload@e46f80c5372c77684231738ebef84739077d99bc
+      - uses: solana-foundation/github-actions/actions/metadata-upload@9b4ced3265de43cc4f69db363f5dda15d8f6a1ea
         if: inputs.deploy
         with:
           program-id: ${{ env.PROGRAM_ID }}
